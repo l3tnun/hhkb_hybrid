@@ -98,7 +98,7 @@ If `result: OK` is displayed at the end, there is no problem.
 
 ## Generating the VIA definition JSON
 
-`via/hhkb_hybrid.json` is generated from `keyboards/hhkb_hybrid/keyboard.json`. If you change the layout, the custom keycodes or the HHKB menu, regenerate it and commit it.
+`via/hhkb_hybrid.json` (Japanese labels) and `via/hhkb_hybrid.en.json` (English labels) are generated from `keyboards/hhkb_hybrid/keyboard.json`. If you change the layout, the custom keycodes or the HHKB menu, regenerate them and commit them.
 
 ```sh
 python3 tools/gen_via_json.py

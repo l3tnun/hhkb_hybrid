@@ -79,7 +79,7 @@ QMK 化しているのは STM32 アプリ側のみです。**Bluetooth 側は自
 ├── qmk.json                     QMK Userspace マニフェスト（ビルド対象の宣言）
 ├── keyboards/hhkb_hybrid/       キーボード定義（このリポジトリが正）
 │   └── keymaps/{default,via}/   default（VIA 非対応）/ via（VIA 対応）
-├── via/hhkb_hybrid.json         VIA 定義（tools/gen_via_json.py で生成）
+├── via/hhkb_hybrid.json         VIA 定義（tools/gen_via_json.py で生成。英語ラベル版は hhkb_hybrid.en.json）
 ├── qmk_firmware/                QMK 本体（git submodule, コミット固定）
 ├── local/                       純正 HFB・変換した HFB などを置く場所（.gitignore 対象。clone 直後は空）
 ├── tools/                       ビルド・変換・書き込みツール

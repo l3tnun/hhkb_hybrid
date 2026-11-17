@@ -77,7 +77,7 @@ Additional notes:
 
 - The sleep byte becomes odd, but **QMK does not use this byte for the auto-sleep time** (the default build uses the compile-time constant `HHKB_AUTOSLEEP_TIMEOUT_MS`, and the VIA-enabled build uses the setting in the HHKB menu of VIA), so this value does not affect the behavior of QMK.
 - While QMK is running, **the toggle of this feature is the only thing that rewrites this byte** (the official Keymap Tool does not work on QMK and is not supported). If you return to the stock firmware and set the sleep time again with the official tool, the least significant bit may change, but that happens while the stock firmware is running, and after flashing QMK afterwards you can set it again with the toggle of this feature.
-- This byte does not change when the settings are reset by "設定の初期化" (Reset settings) in the VIA-enabled build or by bootmagic (the correction ON/OFF is kept).
+- This byte does not change when the settings are reset by "Reset settings" in the VIA-enabled build or by bootmagic (the correction ON/OFF is kept).
 
 Implementation: `power_save_jis_mode` / `power_load_jis_mode` (`power.c`). The EEPROM write unlocks with `FLASH->PEKEYR` and writes a byte (the same procedure as the update mode handling in `board.c`).
 
