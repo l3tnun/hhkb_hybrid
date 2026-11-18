@@ -58,9 +58,10 @@ docker run --rm -u "$(id -u):$(id -g)" \
 BIN="$QMK_FW/.build/${KB}_${KM}.bin"
 echo
 echo "Built: $BIN"
-sha256sum "$BIN"
+# macOS has shasum instead of sha256sum
+if command -v sha256sum >/dev/null 2>&1; then sha256sum "$BIN"; else shasum -a 256 "$BIN"; fi
 echo
 echo "Next: convert to an HFB and flash (see docs/quickstart.md):"
 echo "  python3 tools/qmk_to_hfb.py \"$BIN\" local/HHKB800_FW_A048.hfb local/${KB}_${KM}.hfb"
 echo "  python3 tools/flash.py --list"
-echo "  python3 tools/flash.py --device /dev/hidrawN local/${KB}_${KM}.hfb"
+echo "  python3 tools/flash.py --device <FLASH TARGET> local/${KB}_${KM}.hfb"
