@@ -6,11 +6,11 @@
 
 | 項目 | 内容 |
 |---|---|
-| OS | **書き込みは Linux 限定**（`/dev/hidraw*` を使います）。ビルドは Docker が動く環境なら可能と考えられますが、確認しているのは Linux だけです |
+| OS | 書き込みは **Linux**（`/dev/hidraw*` を使います。実機で確認済み）または **macOS**（libhidapi を使います。実機では未確認の試験的な対応。下の「macOS の場合」）。ビルドは Docker が動く環境なら可能と考えられますが、確認しているのは Linux だけです |
 | git | submodule（QMK 本体）の取得に使います |
 | Docker | ビルドは QMK 公式イメージの中で行います。**`sudo` なしで `docker run` できること**（`docker` グループに入るか、rootless Docker） |
 | Python | 3.9 以上。`tools/` のスクリプトは標準ライブラリだけで動きます（追加パッケージ不要） |
-| coreutils | `sha256sum` で純正 HFB やビルド結果を照合します |
+| coreutils | `sha256sum` で純正 HFB やビルド結果を照合します（macOS では `shasum -a 256` に読み替えます） |
 | ディスク | `qmk_firmware/`（QMK 本体と必要な submodule）約 710 MB、QMK ビルドイメージ約 3.7 GB |
 | ネットワーク | 初回のみ：GitHub（submodule）、ghcr.io（ビルドイメージ）、PFU の配布サーバ（純正 HFB） |
 | USB ケーブル | キーボードと PC を直接つなげるもの。USB ハブ経由でも書き込めた実績はありますが、問題の切り分けには直結がおすすめです |
@@ -78,6 +78,20 @@ python3 tools/flash.py --list
 - **`sudo chmod` による一時的な許可は使えません。** 書き込み中にキーボードが更新モードへ切り替わると USB が再認識され、hidraw の番号が変わるため、新しいノードには権限が付きません。
 - `sudo python3 tools/flash.py ...` でも書き込み自体はできますが、トレースログなどが root 所有になります。udev ルールの利用をおすすめします。
 - Chrome / Edge の VIA も同じルールで接続できるようになります。Flatpak や Snap で入れたブラウザは、サンドボックスの制限で hidraw にアクセスできない場合があります（未確認）。
+
+### macOS の場合
+
+macOS では udev ルールは不要です。代わりに libhidapi（0.13 以上）を入れます。
+
+```sh
+brew install hidapi
+python3 tools/flash.py --list
+```
+
+- `tools/flash.py` は libhidapi を ctypes で直接呼び出すので、Python の追加パッケージは不要です。ライブラリが見つからないときは、環境変数 `HHKB_HIDAPI_LIB` に `libhidapi.dylib` のパスを指定します。
+- デバイスを開けないときは、VIA のページと、キーボードを横取りするソフト（Karabiner-Elements など）を閉じます。macOS が「入力監視」の許可を求めたら、ターミナルに許可します。
+- **macOS での書き込みは実機で確認していません。** 書き込む前に [flashing.md](flashing.md#macos-で書き込む安全確認と復元リハーサル) の安全確認と復元リハーサルを行います（済ませるまで `flash.py` は QMK を書き込みません）。
+- Apple シリコンの Mac でのビルド（Docker）は未確認です。
 
 ## 4. 純正 HFB の用意
 

@@ -23,7 +23,7 @@ Built: <repository>/qmk_firmware/.build/hhkb_hybrid_via.bin
 Next: convert to an HFB and flash (see docs/quickstart.md):
   python3 tools/qmk_to_hfb.py ".../hhkb_hybrid_via.bin" local/HHKB800_FW_A048.hfb local/hhkb_hybrid_via.hfb
   python3 tools/flash.py --list
-  python3 tools/flash.py --device /dev/hidrawN local/hhkb_hybrid_via.hfb
+  python3 tools/flash.py --device <FLASH TARGET> local/hhkb_hybrid_via.hfb
 ```
 
 ### Build options

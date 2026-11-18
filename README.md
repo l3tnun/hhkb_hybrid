@@ -17,7 +17,7 @@ HHKB Professional HYBRID（英語配列, `PD-KB800` 系, USB `04fe:0021`）の�
 **初めての人は [docs/quickstart.md](docs/quickstart.md) から始めてください。** 環境構築 → ビルド → 変換 → 状態確認 → 書き込み → 確認の順に、コマンドと期待する出力をまとめています。
 
 - 対応機種：HHKB Professional HYBRID の**英語配列**（USB ID `04fe:0021`）。実機で確認しているのはこの機種だけです。日本語配列・Classic・Studio などは対象外です（[docs/device-state.md](docs/device-state.md#対応機種の確認)）。
-- 書き込みは **Linux のみ**（`/dev/hidraw*` を使用）。ビルドには Docker を使います。
+- 書き込みは **Linux**（`/dev/hidraw*` を使用。実機で確認済み）と **macOS**（libhidapi を使用。**実機では未確認の試験的な対応**で、復元リハーサルを済ませるまで QMK を書き込めません。[docs/flashing.md](docs/flashing.md#macos-で書き込む安全確認と復元リハーサル)）。ビルドには Docker を使います。
 - 純正ファームの HFB（PFU 公式配布）を各自で取得する必要があります。
 
 ## ドキュメント
