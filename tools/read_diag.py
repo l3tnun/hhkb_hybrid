@@ -7,15 +7,13 @@ Sends "AA AA C0 <offset> 00" to the QMK Raw HID interface (the FLASH TARGET of
 the keyboard's flash or EEPROM. See docs/troubleshooting.md.
 """
 import argparse
-import os
 import re
 import struct
 import sys
-import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from flash import QMK_REPORT_SIZE, hhkb_usb_devices, hidraw_devices, is_flash_target, uevent_is_qmk  # noqa: E402
+from hhkb_hid import QMK_REPORT_SIZE, get_backend  # noqa: E402
 
 MAGIC = 0x48444732
 CMD = 0xC0
@@ -64,27 +62,24 @@ FIELDS = [
 ]
 
 
-def find_target(device=None) -> str:
-    devices = hhkb_usb_devices()
+def find_target(backend, device=None):
+    devices = backend.usb_devices()
     if len(devices) != 1:
         raise SystemExit(f"expected exactly one HHKB connected, found {len(devices)}.")
-    targets = [p for p, u in hidraw_devices() if uevent_is_qmk(u) and is_flash_target(p, u)]
+    targets = [node for node in backend.nodes() if node.is_qmk and node.is_flash_target]
     if len(targets) != 1:
         raise SystemExit("no QMK Raw HID interface found: the keyboard is not running this repository's QMK (flash.py --list).")
-    # hidraw numbers change on every reconnect: never send to another interface.
-    if device and os.path.realpath(device) != os.path.realpath(targets[0]):
-        raise SystemExit(f"{device} is not the QMK Raw HID interface (it is {targets[0]} now; see flash.py --list).")
+    # The path changes on every reconnect: never send to another interface.
+    if device and device != targets[0].path:
+        raise SystemExit(f"{device} is not the QMK Raw HID interface (it is {targets[0].path} now; see flash.py --list).")
     return targets[0]
 
 
-def read_chunk(fd: int, offset: int) -> bytes:
-    os.write(fd, b"\x00" + bytes([0xAA, 0xAA, CMD, offset, 0x00]).ljust(QMK_REPORT_SIZE, b"\x00"))
-    deadline = time.monotonic() + 2.0
-    while time.monotonic() < deadline:
-        try:
-            data = os.read(fd, QMK_REPORT_SIZE + 1)
-        except BlockingIOError:
-            time.sleep(0.01)
+def read_chunk(io, offset: int) -> bytes:
+    io.write(b"\x00" + bytes([0xAA, 0xAA, CMD, offset, 0x00]).ljust(QMK_REPORT_SIZE, b"\x00"))
+    for _ in range(20):  # about 2 seconds
+        data = io.read(QMK_REPORT_SIZE + 1, 0.1)
+        if not data:
             continue
         if len(data) == QMK_REPORT_SIZE + 1 and data[0] == 0:
             data = data[1:]
@@ -127,21 +122,24 @@ def flag_text(value: int, table) -> str:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Read the reset diagnostics of this repository's QMK (read only).")
-    parser.add_argument("--device", help="QMK Raw HID hidraw node (default: the FLASH TARGET of flash.py --list)")
+    parser.add_argument("--device", help="QMK Raw HID interface (default: the FLASH TARGET of flash.py --list)")
+    parser.add_argument("--backend", choices=["auto", "hidraw", "hidapi"], default="auto", help="HID access (see flash.py)")
     parser.add_argument("--map", type=Path, help="map file of the running build, to name the fault PC (qmk_firmware/.build/*.map)")
     args = parser.parse_args()
 
-    path = find_target(args.device)
-    fd = os.open(path, os.O_RDWR | os.O_NONBLOCK)
+    backend = get_backend(args.backend)
+    node = find_target(backend, args.device)
+    path = node.path
+    io = backend.open(node)
     try:
-        first = read_chunk(fd, 0)
+        first = read_chunk(io, 0)
         size = first[5]
         raw = bytearray(first[6 : 6 + min(CHUNK, size)])
         while len(raw) < size:
-            chunk = read_chunk(fd, len(raw))
+            chunk = read_chunk(io, len(raw))
             raw += chunk[6 : 6 + min(CHUNK, size - len(raw))]
     finally:
-        os.close(fd)
+        io.close()
 
     expected = struct.calcsize(LAYOUT)
     if size < expected:
