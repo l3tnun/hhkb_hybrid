@@ -21,7 +21,7 @@ Built: <リポジトリ>/qmk_firmware/.build/hhkb_hybrid_via.bin
 Next: convert to an HFB and flash (see docs/quickstart.md):
   python3 tools/qmk_to_hfb.py ".../hhkb_hybrid_via.bin" local/HHKB800_FW_A048.hfb local/hhkb_hybrid_via.hfb
   python3 tools/flash.py --list
-  python3 tools/flash.py --device /dev/hidrawN local/hhkb_hybrid_via.hfb
+  python3 tools/flash.py --device <FLASH TARGET> local/hhkb_hybrid_via.hfb
 ```
 
 ### ビルドオプション
@@ -96,7 +96,7 @@ python3 tools/check_eeprom_refs.py qmk_firmware/.build/hhkb_hybrid_via.bin
 
 ## VIA 定義 JSON の生成
 
-`via/hhkb_hybrid.json` は `keyboards/hhkb_hybrid/keyboard.json` から生成します。配列・独自キーコード・HHKB メニューを変えたら、再生成してコミットしてください。
+`via/hhkb_hybrid.json`（日本語ラベル）と `via/hhkb_hybrid.en.json`（英語ラベル）は `keyboards/hhkb_hybrid/keyboard.json` から生成します。配列・独自キーコード・HHKB メニューを変えたら、再生成してコミットしてください。
 
 ```sh
 python3 tools/gen_via_json.py

@@ -36,6 +36,8 @@
 | `the HFB file is required (except with --list)` | HFB ファイルを指定していない | 変化なし | HFB のパスを指定する |
 | `F0 not supported (non-VIA QMK build, window unused); using E0` | default 版（VIA 非対応）の QMK から純正に戻すときの**正常な表示** | — | 対処不要（そのまま書き込みが続く） |
 | `--list` に `WARNING: no FLASH TARGET` | USB の認識が一部失敗し、書き込み先のインターフェースが作られていない | 状態による | USB ケーブルを抜き差しして `--list` をやり直す |
+| （macOS）QMK を書き込んで `done` と出た後、キー入力が効かず、`--list` に `no HHKB (04fe:0021) found.` と表示される | macOS が新しいアクセサリとして接続の許可を待っている（QMK は製品名とシリアル番号が純正と異なる） | QMK（macOS が接続を保留している） | 「アクセサリの接続を許可しますか？」のダイアログで許可する（ほかのウインドウの裏に隠れていることがある）。出ていなければ USB を抜き差しする |
+| （macOS）`[FAIL] other programs have the flash-target interface open: ...` | 書き込み先のインターフェースをほかのソフトが開いている | 変化なし | `python3 tools/hid_clients.py` が表示するコマンドでそのソフトを止め、やり直す。書き込みが終わったら元に戻す |
 | `transfer failed: unexpected E1/E2/E3 response: ...` | キーボードの応答が想定と違った（E3 なら転送終了時にファームが受理されなかった可能性） | 更新モードの可能性が高い | `--list` で状態を確認し、更新モードなら `--resume` で書き込み直す |
 
 - 更新モードに入った後の書き込みは、`--resume` で最初（E1）から全量を送り直します。更新モードへの移行直後に止まったケースからの再開は実機で確認済みです。転送の途中で失敗した後の再開、E3 の応答が異常だった後の挙動は未確認です。

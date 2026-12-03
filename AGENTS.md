@@ -9,12 +9,14 @@
 次の操作は、**実行の直前に対象と内容をユーザーに示し、明示的な承認を得てから**行います。以前の承認は流用しません。
 
 - `tools/flash.py` による書き込み（`--list` と `--dry-run` 以外のすべて）
-- キーボードの hidraw への書き込み全般（`AA AA E0` / `AA AA F0` などの更新コマンド、VIA の設定を変えるコマンド）
+- キーボードの hidraw（macOS では libhidapi で開く HID インターフェース）への書き込み全般（`AA AA E0` / `AA AA F0` などの更新コマンド、VIA の設定を変えるコマンド）
 - DFU 関連の操作（`dfu-util` など）
 
 ### 承認なしで行ってよい読み取り専用の操作
 
 - `python3 tools/flash.py --list`、`python3 tools/flash.py --dry-run <HFB>`
+- `python3 tools/flash.py --preflight <HFB>`（書き込み前の安全確認。QMK が動いているときだけ VIA の `0x01` を 1 回送る）
+- `python3 tools/hid_clients.py`（macOS。キーボードを開いているソフトを I/O レジストリから調べるだけ。表示されたコマンドでソフトを止めるのはユーザーに依頼する）
 - `lsusb`、sysfs（`/sys/class/hidraw/*/device/uevent`、`report_descriptor` など）の閲覧
 - カーネルログの閲覧（`journalctl -k`）
 - `docs/via.md` の「動作中のファームを確認する（書き込みなし）」にある VIA の読み出しコマンド（`0x01` / `0x11` / `0x04` / `0x08` だけ）
@@ -30,10 +32,12 @@
    - QMK の HFB は、出どころが不明（版の分からない既存ファイルなど）なら `qmk_to_hfb.py` で変換し直す（`template ... (sha256 ok)` を確認）
 4. ユーザーに VIA のページを閉じてもらったこと。書き込むキーボードが、この PC と Bluetooth でペアリングされていないことをユーザーに確認すること（転送が止まる原因になる。`docs/troubleshooting.md`）
 5. `--resume` は更新モードのときだけ使うこと
+6. macOS（`hidapi`）では、`--preflight <HFB>` が `preflight passed` で終わること。QMK の HFB は、復元リハーサル（その PC から純正 HFB を書き込み、ユーザーが `--confirm-restore` で確認）が済むまで書き込めない（`docs/flashing.md`）
 
 ### 禁止事項
 
 - `--allow-crc-mismatch` や `--allow-unknown-template` を使うこと
+- `local/restore_rehearsal.json` を作成・編集する、`flash.py` の安全確認を書き換えるなど、復元リハーサルや安全確認を回避すること
 - `FLASH TARGET` 以外の hidraw に書き込むこと、候補の hidraw を総当たりで試すこと
 - 書き込みを途中で中断すること
 - 複数の HHKB が接続された状態で書き込むこと
@@ -54,7 +58,7 @@ udev ルールの作成（`/etc/udev/rules.d`、`sudo udevadm`）、docker グ�
 
 ### 人間にしかできない操作
 
-USB ケーブルの抜き差し、bootmagic（Esc を押しながら接続）、電源ボタン、電池の着脱、キー入力の確認は、ユーザーに具体的に依頼して結果を待ちます。実行したと推測して先に進まないでください。
+USB ケーブルの抜き差し、bootmagic（Esc を押しながら接続）、電源ボタン、電池の着脱、キー入力の確認、`python3 tools/flash.py --confirm-restore` の実行は、ユーザーに具体的に依頼して結果を待ちます。実行したと推測して先に進まないでください。
 
 ### 失敗したとき
 

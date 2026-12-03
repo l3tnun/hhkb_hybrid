@@ -17,7 +17,7 @@ HHKB Professional HYBRID（英語配列, `PD-KB800` 系, USB `04fe:0021`）の�
 **初めての人は [docs/quickstart.md](docs/quickstart.md) から始めてください。** 環境構築 → ビルド → 変換 → 状態確認 → 書き込み → 確認の順に、コマンドと期待する出力をまとめています。
 
 - 対応機種：HHKB Professional HYBRID の**英語配列**（USB ID `04fe:0021`）。実機で確認しているのはこの機種だけです。日本語配列・Classic・Studio などは対象外です（[docs/device-state.md](docs/device-state.md#対応機種の確認)）。
-- 書き込みは **Linux のみ**（`/dev/hidraw*` を使用）。ビルドには Docker を使います。
+- 書き込みは **Linux**（`/dev/hidraw*` を使用。実機で確認済み）と **macOS**（libhidapi を使用。Apple シリコンの Mac 1 台で、純正→純正・純正→QMK・QMK→純正の書き込みを実機で確認済み。復元リハーサルを済ませるまで QMK を書き込めません。[docs/flashing.md](docs/flashing.md#macos-で書き込む安全確認と復元リハーサル)）。ビルドには Docker を使います。
 - 純正ファームの HFB（PFU 公式配布）を各自で取得する必要があります。
 
 ## ドキュメント
@@ -79,7 +79,7 @@ QMK 化しているのは STM32 アプリ側のみです。**Bluetooth 側は自
 ├── qmk.json                     QMK Userspace マニフェスト（ビルド対象の宣言）
 ├── keyboards/hhkb_hybrid/       キーボード定義（このリポジトリが正）
 │   └── keymaps/{default,via}/   default（VIA 非対応）/ via（VIA 対応）
-├── via/hhkb_hybrid.json         VIA 定義（tools/gen_via_json.py で生成）
+├── via/hhkb_hybrid.json         VIA 定義（tools/gen_via_json.py で生成。英語ラベル版は hhkb_hybrid.en.json）
 ├── qmk_firmware/                QMK 本体（git submodule, コミット固定）
 ├── local/                       純正 HFB・変換した HFB などを置く場所（.gitignore 対象。clone 直後は空）
 ├── tools/                       ビルド・変換・書き込みツール

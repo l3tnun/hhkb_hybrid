@@ -8,11 +8,11 @@ This is the preparation you do once before building and flashing. When you are d
 
 | Item | Details |
 |---|---|
-| OS | **Flashing is Linux only** (it uses `/dev/hidraw*`). Building is thought to be possible in any environment where Docker runs, but only Linux has been verified |
+| OS | Flashing works on **Linux** (it uses `/dev/hidraw*`; verified on hardware) or **macOS** (it uses libhidapi; verified on hardware with one Apple silicon Mac, see "On macOS" below). Building is thought to be possible in any environment where Docker runs, but only Linux and an Apple silicon Mac (Docker Desktop) have been verified |
 | git | Used to fetch the submodule (QMK itself) |
 | Docker | The build runs inside the official QMK image. **You must be able to `docker run` without `sudo`** (be in the `docker` group, or use rootless Docker) |
 | Python | 3.9 or later. The scripts in `tools/` run with the standard library alone (no additional packages needed) |
-| coreutils | `sha256sum` is used to check the stock HFB and the build results |
+| coreutils | `sha256sum` is used to check the stock HFB and the build results (on macOS, read it as `shasum -a 256`) |
 | Disk | `qmk_firmware/` (QMK itself and the required submodules) about 710 MB, the QMK build image about 3.7 GB |
 | Network | First time only: GitHub (submodule), ghcr.io (build image), PFU's distribution server (stock HFB) |
 | USB cable | One that connects the keyboard directly to the PC. Flashing has also succeeded through a USB hub, but a direct connection is recommended for isolating problems |
@@ -80,6 +80,22 @@ If `(no read/write permission: see docs/setup.md)` does not appear on any line o
 - **Temporary permission with `sudo chmod` cannot be used.** When the keyboard switches to the update mode during flashing, USB is re-enumerated and the hidraw number changes, so the new node does not get the permission.
 - Flashing itself also works with `sudo python3 tools/flash.py ...`, but the trace logs and the like end up owned by root. Using the udev rule is recommended.
 - VIA in Chrome / Edge can also connect with the same rule. Browsers installed with Flatpak or Snap may be unable to access hidraw because of sandbox restrictions (unverified).
+
+### On macOS
+
+macOS needs no udev rule. Install libhidapi (0.13 or newer) instead.
+
+```sh
+brew install hidapi
+python3 tools/flash.py --list
+```
+
+- `tools/flash.py` calls libhidapi directly through ctypes, so no additional Python package is needed. If the library is not found, set the environment variable `HHKB_HIDAPI_LIB` to the path of `libhidapi.dylib`.
+- libhidapi does not open the keyboard exclusively, so it cannot notice another program that has the same interface open. `python3 tools/hid_clients.py` shows the programs that have the keyboard open and how to stop each of them (the commands). It only reads the I/O Registry and sends nothing to the keyboard. `flash.py` does not write while another program has the flash-target interface open. Before flashing, stop the VIA page, the stock Keymap Tool and background software that handles keyboards (Karabiner-Elements, Logi Options+ and the like).
+- If the device cannot be opened and macOS asks for the "Input Monitoring" permission, allow it for the terminal.
+- Before flashing, do the safety checks and the restore rehearsal in [flashing.md](flashing.md#flashing-from-macos-safety-checks-and-the-restore-rehearsal) (`flash.py` does not write QMK until they are done).
+- **Right after QMK is flashed for the first time, macOS asks "Allow accessory to connect?"** (the product name and the serial number change, so the keyboard is treated as a new device). Until you allow it, keys do nothing and `--list` shows `no HHKB`. The dialog can be hidden behind other windows.
+- Example of an environment where this was verified: an Apple silicon Mac, macOS 27, hidapi 0.16.0 from Homebrew, Python 3.13, Docker Desktop. In this environment the sha256 of the `.bin` from `./tools/build.sh via` matched the table in [build.md](build.md).
 
 ## 4. Prepare the stock HFB
 

@@ -23,7 +23,7 @@ Built: <repository>/qmk_firmware/.build/hhkb_hybrid_via.bin
 Next: convert to an HFB and flash (see docs/quickstart.md):
   python3 tools/qmk_to_hfb.py ".../hhkb_hybrid_via.bin" local/HHKB800_FW_A048.hfb local/hhkb_hybrid_via.hfb
   python3 tools/flash.py --list
-  python3 tools/flash.py --device /dev/hidrawN local/hhkb_hybrid_via.hfb
+  python3 tools/flash.py --device <FLASH TARGET> local/hhkb_hybrid_via.hfb
 ```
 
 ### Build options
@@ -98,7 +98,7 @@ If `result: OK` is displayed at the end, there is no problem.
 
 ## Generating the VIA definition JSON
 
-`via/hhkb_hybrid.json` is generated from `keyboards/hhkb_hybrid/keyboard.json`. If you change the layout, the custom keycodes or the HHKB menu, regenerate it and commit it.
+`via/hhkb_hybrid.json` (Japanese labels) and `via/hhkb_hybrid.en.json` (English labels) are generated from `keyboards/hhkb_hybrid/keyboard.json`. If you change the layout, the custom keycodes or the HHKB menu, regenerate them and commit them.
 
 ```sh
 python3 tools/gen_via_json.py

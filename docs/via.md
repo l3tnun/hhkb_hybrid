@@ -29,7 +29,7 @@ python3 tools/flash.py --device /dev/hidrawN local/hhkb_hybrid_via.hfb
 
 ## 2. VIA に定義を読み込ませる
 
-このキーボードは VIA の公式リストに載っていないため、定義 JSON を自分で読み込ませます。定義はリポジトリの `via/hhkb_hybrid.json` です。
+このキーボードは VIA の公式リストに載っていないため、定義 JSON を自分で読み込ませます。定義はリポジトリの `via/hhkb_hybrid.json` です（ラベルが英語の `via/hhkb_hybrid.en.json` もあります。違いはラベルの言語だけなので、どちらか一方を読み込みます）。
 
 1. Chrome / Edge で https://usevia.app を開く
 2. 右上の歯車（Settings）で **Show Design tab** を ON にする
@@ -38,7 +38,7 @@ python3 tools/flash.py --device /dev/hidrawN local/hhkb_hybrid_via.hfb
 
 読み込んだ定義はそのブラウザに保存されるため、次回からは 4 だけで接続できます。別のブラウザや PC を使うとき、サイトデータを消したとき、定義 JSON が更新されたとき（独自キーコードやメニューの追加など）は読み込み直してください。
 
-定義 JSON は `tools/gen_via_json.py` が `keyboards/hhkb_hybrid/keyboard.json` から生成します（日本語ラベルは VIA が UTF-8 を解釈しないため `\uXXXX` で出力しています）。
+定義 JSON は `tools/gen_via_json.py` が `keyboards/hhkb_hybrid/keyboard.json` から、日本語版と英語版の両方を生成します（日本語ラベルは VIA が UTF-8 を解釈しないため `\uXXXX` で出力しています）。
 
 ## 3. キーマップ
 
@@ -198,7 +198,7 @@ VIA の保存領域（1,536 B）は、先頭から次の順に使われます。
 | 4 | 純正互換の Bluetooth キー操作 | 0 / 1 |
 | 5 | 設定の初期化ボタン | 押すと 1 |
 
-- 処理は `hhkb_hybrid.c` の `via_custom_value_command_kb()`、画面定義は `tools/gen_via_json.py` の `MENUS` です。ID と並びは両方を揃えてください。
+- 処理は `hhkb_hybrid.c` の `via_custom_value_command_kb()`、画面定義は `tools/gen_via_json.py` の `MENUS` です（ラベルは `T("日本語", "English")` の形で両方の言語を書きます）。ID と並びは両方を揃えてください。
 - **ドロップダウンの選択肢に値 0 を使わないでください。** usevia.app は選択肢の値を `value || idx` で決めるため、値 0 の選択肢は並び順の番号に置き換わって送られます（自動スリープで「30 分」を選ぶと 10 分になる不具合の原因でした）。
 - usevia.app は読み込んだ定義を UTF-8 として解釈しないため、`gen_via_json.py` は日本語を `\uXXXX` で出力しています。
 - usevia.app はメニューの値を接続時に読むだけです。キーボード側で値が変わっても、ページを再読み込みするまで表示は更新されません。

@@ -39,6 +39,21 @@ USB 3-1: product='HHKB-Hybrid' bcdDevice=0001 serial=-
 - USB デバイスは表示されるのに hidraw が 1 つも無い場合（`no hidraw nodes`）や、hidraw はあるが `FLASH TARGET` の行が無い場合（`WARNING: no FLASH TARGET`）は、USB の認識に一部または全部失敗しています。**表示された他の hidraw を書き込み先に使わず**、ケーブルを抜き差ししてから `--list` をやり直してください（[troubleshooting.md](troubleshooting.md)）。
 - `no HHKB (04fe:0021) found.` と出る場合は、ケーブル・ポートを確認してください。対応機種でない可能性もあります（下の「対応機種」）。
 
+### macOS（`hidapi`）での表示
+
+macOS では hidraw の代わりに libhidapi が返すパスと、インターフェース番号・usage page を表示します。`FLASH TARGET` の決め方は同じです（QMK は interface1 の `ff60`、純正 FW / 更新モードは interface2 の `ff00`）。
+
+```
+USB: product='HHKB-Hybrid' bcdDevice=0001 serial=-
+  state: stock firmware or PFU update mode (keys work = stock, keys do nothing = update mode)
+  DevSrvsID:...  interface0  usage_page=0001  not a flash target
+  DevSrvsID:...  interface1  usage_page=000c  not a flash target
+  DevSrvsID:...  interface2  usage_page=ff00  FLASH TARGET
+```
+
+- 純正 FW での表示例です（実機で確認済み）。QMK では `product='HHKB Hybrid QMK' bcdDevice=0020` と表示され、interface1 の `usage_page=ff60` が `FLASH TARGET` になります。パス（`DevSrvsID:...`）は再接続のたびに変わります。
+- キーボードがこの PC と Bluetooth でもつながっていると、`WARNING: ... is an HHKB entry on bluetooth` と表示されます。書き込む前にペアリングを削除してください。
+
 ## 状態の一覧
 
 | 状態 | product | bcdDevice | serial | キー入力 | 書き込み先 | `flash.py` の使い方 |

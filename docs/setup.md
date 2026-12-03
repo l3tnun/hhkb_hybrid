@@ -6,11 +6,11 @@
 
 | 項目 | 内容 |
 |---|---|
-| OS | **書き込みは Linux 限定**（`/dev/hidraw*` を使います）。ビルドは Docker が動く環境なら可能と考えられますが、確認しているのは Linux だけです |
+| OS | 書き込みは **Linux**（`/dev/hidraw*` を使います。実機で確認済み）または **macOS**（libhidapi を使います。Apple シリコンの Mac 1 台で実機確認済み。下の「macOS の場合」）。ビルドは Docker が動く環境なら可能と考えられますが、確認しているのは Linux と Apple シリコンの Mac（Docker Desktop）だけです |
 | git | submodule（QMK 本体）の取得に使います |
 | Docker | ビルドは QMK 公式イメージの中で行います。**`sudo` なしで `docker run` できること**（`docker` グループに入るか、rootless Docker） |
 | Python | 3.9 以上。`tools/` のスクリプトは標準ライブラリだけで動きます（追加パッケージ不要） |
-| coreutils | `sha256sum` で純正 HFB やビルド結果を照合します |
+| coreutils | `sha256sum` で純正 HFB やビルド結果を照合します（macOS では `shasum -a 256` に読み替えます） |
 | ディスク | `qmk_firmware/`（QMK 本体と必要な submodule）約 710 MB、QMK ビルドイメージ約 3.7 GB |
 | ネットワーク | 初回のみ：GitHub（submodule）、ghcr.io（ビルドイメージ）、PFU の配布サーバ（純正 HFB） |
 | USB ケーブル | キーボードと PC を直接つなげるもの。USB ハブ経由でも書き込めた実績はありますが、問題の切り分けには直結がおすすめです |
@@ -78,6 +78,22 @@ python3 tools/flash.py --list
 - **`sudo chmod` による一時的な許可は使えません。** 書き込み中にキーボードが更新モードへ切り替わると USB が再認識され、hidraw の番号が変わるため、新しいノードには権限が付きません。
 - `sudo python3 tools/flash.py ...` でも書き込み自体はできますが、トレースログなどが root 所有になります。udev ルールの利用をおすすめします。
 - Chrome / Edge の VIA も同じルールで接続できるようになります。Flatpak や Snap で入れたブラウザは、サンドボックスの制限で hidraw にアクセスできない場合があります（未確認）。
+
+### macOS の場合
+
+macOS では udev ルールは不要です。代わりに libhidapi（0.13 以上）を入れます。
+
+```sh
+brew install hidapi
+python3 tools/flash.py --list
+```
+
+- `tools/flash.py` は libhidapi を ctypes で直接呼び出すので、Python の追加パッケージは不要です。ライブラリが見つからないときは、環境変数 `HHKB_HIDAPI_LIB` に `libhidapi.dylib` のパスを指定します。
+- libhidapi はキーボードを排他的に開かないので、ほかのソフトが同じインターフェースを開いていても気付けません。`python3 tools/hid_clients.py` で、キーボードを開いているソフトと、その止め方（コマンド）を表示できます（I/O レジストリを読むだけで、キーボードには何も送りません）。書き込み先のインターフェースをほかのソフトが開いている間、`flash.py` は書き込みません。書き込む前に、VIA のページ、純正の Keymap Tool、キーボードを扱う常駐ソフト（Karabiner-Elements、Logi Options+ など）を止めます。
+- デバイスを開けないときに macOS が「入力監視」の許可を求めたら、ターミナルに許可します。
+- 書き込む前に [flashing.md](flashing.md#macos-で書き込む安全確認と復元リハーサル) の安全確認と復元リハーサルを行います（済ませるまで `flash.py` は QMK を書き込みません）。
+- **QMK を初めて書き込んだ直後は、macOS が「アクセサリの接続を許可しますか？」と尋ねます**（製品名とシリアル番号が変わり、新しい機器として扱われるため）。許可するまでキー入力は効かず、`--list` にも `no HHKB` と表示されます。ダイアログがほかのウインドウの裏に隠れていることがあります。
+- 確認した環境の例：Apple シリコンの Mac、macOS 27、Homebrew の hidapi 0.16.0、Python 3.13、Docker Desktop。この環境で `./tools/build.sh via` の `.bin` の sha256 は [build.md](build.md) の表と一致しました。
 
 ## 4. 純正 HFB の用意
 
