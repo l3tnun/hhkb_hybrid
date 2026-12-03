@@ -8,7 +8,9 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import struct
+import subprocess
 import sys
 import time
 from dataclasses import dataclass
@@ -373,6 +375,43 @@ def rehearsal_check(backend, data: bytes) -> Check:
     )
 
 
+def other_program_check() -> Check | None:
+    """macOS: libhidapi opens the interface without exclusive access, so another
+    program on the flash-target interface goes unnoticed unless it is looked for."""
+    if sys.platform != "darwin":
+        return None
+    try:
+        import hid_clients
+
+        blocking = hid_clients.blocking_clients()
+    except Exception as exc:  # ioreg missing or its output unreadable
+        return Check(False, f"other programs on the flash-target interface: could not be checked ({exc})")
+    if blocking:
+        names = ", ".join(sorted({f"{c.name} (pid {c.pid})" for c in blocking}))
+        return Check(
+            False,
+            f"other programs have the flash-target interface open: {names}. "
+            "Stop them (python3 tools/hid_clients.py prints the commands)",
+        )
+    return Check(True, "no other program has the flash-target interface open")
+
+
+def keep_awake() -> None:
+    """macOS: keep the computer from idle-sleeping until this process exits."""
+    if sys.platform != "darwin":
+        return
+    try:
+        subprocess.Popen(
+            ["/usr/bin/caffeinate", "-i", "-m", "-s", "-w", str(os.getpid())],
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+        print("sleep prevention: caffeinate runs until this command ends (keep the lid open)")
+    except OSError as exc:
+        print(f"WARNING: could not start caffeinate ({exc}); keep the computer awake yourself")
+
+
 def print_checks(checks: list[Check]) -> bool:
     for check in checks:
         mark = "info" if check.ok is None else "ok" if check.ok else "FAIL"
@@ -386,6 +425,9 @@ def run_preflight(backend, data: bytes, args) -> int:
     found, node = device_checks(backend, args.device, args.resume)
     checks += found
     checks.append(rehearsal_check(backend, data))
+    other = other_program_check()
+    if other is not None:
+        checks.append(other)
     if node is not None and node.is_qmk:
         # The only exchange of --preflight: the VIA protocol-version query
         # (0x01), which changes nothing on the keyboard.
@@ -563,8 +605,13 @@ def main(argv=None, backend=None) -> int:
         checks = file_checks(data, args.stock_hfb)
         checks += device_checks(backend, node.path, args.resume)[0]
         checks.append(rehearsal_check(backend, data))
+        other = other_program_check()
+        if other is not None:
+            checks.append(other)
         if not print_checks(checks):
             raise SystemExit("safety checks failed. Nothing was written.")
+
+    keep_awake()
 
     device = node.path
     hint = backend.device_hint
