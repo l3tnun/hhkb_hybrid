@@ -16,6 +16,7 @@
 
 - `python3 tools/flash.py --list`、`python3 tools/flash.py --dry-run <HFB>`
 - `python3 tools/flash.py --preflight <HFB>`（書き込み前の安全確認。QMK が動いているときだけ VIA の `0x01` を 1 回送る）
+- `python3 tools/hid_clients.py`（macOS。キーボードを開いているソフトを I/O レジストリから調べるだけ。表示されたコマンドでソフトを止めるのはユーザーに依頼する）
 - `lsusb`、sysfs（`/sys/class/hidraw/*/device/uevent`、`report_descriptor` など）の閲覧
 - カーネルログの閲覧（`journalctl -k`）
 - `docs/via.md` の「動作中のファームを確認する（書き込みなし）」にある VIA の読み出しコマンド（`0x01` / `0x11` / `0x04` / `0x08` だけ）

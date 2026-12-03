@@ -8,7 +8,7 @@ This is the preparation you do once before building and flashing. When you are d
 
 | Item | Details |
 |---|---|
-| OS | Flashing works on **Linux** (it uses `/dev/hidraw*`; verified on hardware) or **macOS** (it uses libhidapi; experimental and not verified on hardware, see "On macOS" below). Building is thought to be possible in any environment where Docker runs, but only Linux has been verified |
+| OS | Flashing works on **Linux** (it uses `/dev/hidraw*`; verified on hardware) or **macOS** (it uses libhidapi; verified on hardware with one Apple silicon Mac, see "On macOS" below). Building is thought to be possible in any environment where Docker runs, but only Linux and an Apple silicon Mac (Docker Desktop) have been verified |
 | git | Used to fetch the submodule (QMK itself) |
 | Docker | The build runs inside the official QMK image. **You must be able to `docker run` without `sudo`** (be in the `docker` group, or use rootless Docker) |
 | Python | 3.9 or later. The scripts in `tools/` run with the standard library alone (no additional packages needed) |
@@ -91,9 +91,11 @@ python3 tools/flash.py --list
 ```
 
 - `tools/flash.py` calls libhidapi directly through ctypes, so no additional Python package is needed. If the library is not found, set the environment variable `HHKB_HIDAPI_LIB` to the path of `libhidapi.dylib`.
-- If the device cannot be opened, close the VIA page and any software that takes over keyboards (Karabiner-Elements and the like). If macOS asks for the "Input Monitoring" permission, allow it for the terminal.
-- **Flashing from macOS has not been verified on hardware.** Before flashing, do the safety checks and the restore rehearsal in [flashing.md](flashing.md#flashing-from-macos-safety-checks-and-the-restore-rehearsal) (`flash.py` does not write QMK until they are done).
-- Building (Docker) on an Apple silicon Mac is unverified.
+- libhidapi does not open the keyboard exclusively, so it cannot notice another program that has the same interface open. `python3 tools/hid_clients.py` shows the programs that have the keyboard open and how to stop each of them (the commands). It only reads the I/O Registry and sends nothing to the keyboard. `flash.py` does not write while another program has the flash-target interface open. Before flashing, stop the VIA page, the stock Keymap Tool and background software that handles keyboards (Karabiner-Elements, Logi Options+ and the like).
+- If the device cannot be opened and macOS asks for the "Input Monitoring" permission, allow it for the terminal.
+- Before flashing, do the safety checks and the restore rehearsal in [flashing.md](flashing.md#flashing-from-macos-safety-checks-and-the-restore-rehearsal) (`flash.py` does not write QMK until they are done).
+- **Right after QMK is flashed for the first time, macOS asks "Allow accessory to connect?"** (the product name and the serial number change, so the keyboard is treated as a new device). Until you allow it, keys do nothing and `--list` shows `no HHKB`. The dialog can be hidden behind other windows.
+- Example of an environment where this was verified: an Apple silicon Mac, macOS 27, hidapi 0.16.0 from Homebrew, Python 3.13, Docker Desktop. In this environment the sha256 of the `.bin` from `./tools/build.sh via` matched the table in [build.md](build.md).
 
 ## 4. Prepare the stock HFB
 

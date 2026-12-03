@@ -76,7 +76,7 @@ See [quickstart.md](quickstart.md#output-in-the-normal-case-example-of-flashing-
 
 ## Flashing from macOS (safety checks and the restore rehearsal)
 
-On macOS the same update commands (E0–E3) are sent through libhidapi. **This path is experimental and has not been verified on hardware**, so `flash.py` enforces the following safety checks and aborts without sending anything if any of them fails (the same applies with `--backend hidapi` on Linux). The behavior of the Linux `hidraw` path is unchanged.
+On macOS the same update commands (E0–E3) are sent through libhidapi. This path has been verified on hardware with only one Apple silicon Mac ("What has been verified on hardware" below), so `flash.py` enforces the following safety checks and aborts without sending anything if any of them fails (the same applies with `--backend hidapi` on Linux). The behavior of the Linux `hidraw` path is unchanged.
 
 ### About a backup
 
@@ -106,7 +106,9 @@ python3 tools/flash.py --device '<FLASH TARGET>' local/hhkb_hybrid_via.hfb
 
 - `<FLASH TARGET>` is the path at the start of the `FLASH TARGET` line of `--list` (on macOS a string like `DevSrvsID:...`; it changes on every reconnect).
 - Step 2 can be done as is on a keyboard running the stock firmware (stock to stock). If QMK is running, the same command returns it to stock. In the update mode, add `--resume`.
-- What the rehearsal confirms is that the switch to the update mode (E0) and the transfer (E1–E3) work from this Mac. When you go back to stock after flashing QMK, only sending `F0` / `E0` to QMK's Raw HID is a path not yet confirmed. Even if that fails, entering the update mode with bootmagic (connect USB while holding Esc) lets you go back with the rehearsed `--resume` (Procedure B in [restore-stock.md](restore-stock.md)).
+- What the rehearsal confirms is that the switch to the update mode (E0) and the transfer (E1–E3) work from this Mac. When you go back to stock after flashing QMK, `F0` / `E0` is sent to QMK's Raw HID. Even if that fails, entering the update mode with bootmagic (connect USB while holding Esc) lets you go back with `--resume` (Procedure B in [restore-stock.md](restore-stock.md)).
+- While it writes, `flash.py` runs `caffeinate` to keep the Mac from sleeping. It cannot prevent the sleep caused by closing the lid, so keep the lid open (in clamshell mode with an external display and power connected, do not unplug either of them).
+- Right after QMK is flashed for the first time, the keyboard is not recognized until you answer the macOS "Allow accessory to connect?" dialog ("On macOS" in [setup.md](setup.md)).
 - The record of the confirmation is saved in `local/restore_rehearsal.json` (per Mac; not part of the repository).
 
 ### What is checked
@@ -118,9 +120,26 @@ python3 tools/flash.py --device '<FLASH TARGET>' local/hhkb_hybrid_via.hfb
 | Vector table | The application's initial stack is in RAM and its reset vector is in the application area (from `0x08010000`). A firmware that passes the bootloader's CRC but cannot start can only be fixed with DFU |
 | Connection | Exactly one HHKB on USB, and exactly one flash-target interface |
 | Bluetooth | This keyboard is not visible to this computer as a Bluetooth HID device (if it is, remove the pairing. A pairing that is not connected cannot be detected, so check the Bluetooth settings too) |
+| Other programs (macOS only) | No program other than macOS itself has the flash-target interface open (`python3 tools/hid_clients.py` shows the programs that have it open and how to stop them) |
 | Restore rehearsal | Needed only for writing QMK. The stock HFB has been flashed from this computer and confirmed with `--confirm-restore` |
 
+### What has been verified on hardware
+
+The following has been verified with one Apple silicon Mac (macOS 27, hidapi 0.16.0) and one Type-S unit (`PD-KB800WNS`) on stock A0.48.
+
+- The output of `--list`, `--preflight` and `tools/hid_clients.py`
+- Stock → stock (the restore rehearsal), stock → QMK (VIA version) and QMK (VIA version) → stock (`F0`). Each finished in about 3 minutes without unplugging USB
+- After the switch to the update mode, the same process finds the interface again under its new path
+
+The following is unverified on macOS.
+
+- `--resume` (flashing again from the update mode), and flashing from the update mode entered with bootmagic
+- Resuming after a transfer failed partway, and the case where USB enumeration fails and a replug is needed
+- Intel Macs, other versions of macOS and libhidapi, and a connection through a USB hub
+
 ### If it stops on macOS
+
+- If the progress output (`sent N/4960`) stays stopped for about a minute, unplug the USB cable. A libhidapi write has no timeout, and Ctrl+C may not work. Unplugging makes it exit with `transfer failed`; plug it back in and go on to the next item.
 
 - Even if it stops partway, the keyboard stays waiting in the update mode. Check the `FLASH TARGET` with `--list` and redo it with `--resume`.
 - If the transfer from the Mac does not get through at all, **you can flash with `--resume` from a Linux PC** (the path verified on hardware). Having a Linux PC at hand for the first few times is reassuring.

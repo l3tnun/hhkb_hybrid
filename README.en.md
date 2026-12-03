@@ -17,7 +17,7 @@ The goal is that anyone can reproduce the identical firmware from this one repos
 **If this is your first time, start with [docs/en/quickstart.md](docs/en/quickstart.md).** It lays out the commands and the expected output in this order: setup → build → convert → check the state → flash → verify.
 
 - Supported model: the **US layout** HHKB Professional HYBRID (USB ID `04fe:0021`). This is the only model verified on hardware. The JIS layout, Classic, Studio and others are not supported ([docs/en/device-state.md](docs/en/device-state.md#checking-the-supported-model)).
-- Flashing works on **Linux** (it uses `/dev/hidraw*`; verified on hardware) and on **macOS** (it uses libhidapi; **experimental and not yet verified on hardware**, and QMK cannot be written until the restore rehearsal is done. [docs/en/flashing.md](docs/en/flashing.md#flashing-from-macos-safety-checks-and-the-restore-rehearsal)). The build uses Docker.
+- Flashing works on **Linux** (it uses `/dev/hidraw*`; verified on hardware) and on **macOS** (it uses libhidapi; stock to stock, stock to QMK and QMK to stock are verified on hardware with one Apple silicon Mac, and QMK cannot be written until the restore rehearsal is done. [docs/en/flashing.md](docs/en/flashing.md#flashing-from-macos-safety-checks-and-the-restore-rehearsal)). The build uses Docker.
 - You need to obtain the stock firmware HFB (officially distributed by PFU) yourself.
 
 ## Documentation

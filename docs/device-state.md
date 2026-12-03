@@ -47,11 +47,11 @@ macOS では hidraw の代わりに libhidapi が返すパスと、インター�
 USB: product='HHKB-Hybrid' bcdDevice=0001 serial=-
   state: stock firmware or PFU update mode (keys work = stock, keys do nothing = update mode)
   DevSrvsID:...  interface0  usage_page=0001  not a flash target
-  DevSrvsID:...  interface1  usage_page=0001  not a flash target
+  DevSrvsID:...  interface1  usage_page=000c  not a flash target
   DevSrvsID:...  interface2  usage_page=ff00  FLASH TARGET
 ```
 
-- この表示は実機では未確認です（パスの形式や `FLASH TARGET` 以外の行の値は異なる場合があります）。
+- 純正 FW での表示例です（実機で確認済み）。QMK では `product='HHKB Hybrid QMK' bcdDevice=0020` と表示され、interface1 の `usage_page=ff60` が `FLASH TARGET` になります。パス（`DevSrvsID:...`）は再接続のたびに変わります。
 - キーボードがこの PC と Bluetooth でもつながっていると、`WARNING: ... is an HHKB entry on bluetooth` と表示されます。書き込む前にペアリングを削除してください。
 
 ## 状態の一覧

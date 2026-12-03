@@ -49,11 +49,11 @@ On macOS, the path returned by libhidapi is shown instead of a hidraw node, toge
 USB: product='HHKB-Hybrid' bcdDevice=0001 serial=-
   state: stock firmware or PFU update mode (keys work = stock, keys do nothing = update mode)
   DevSrvsID:...  interface0  usage_page=0001  not a flash target
-  DevSrvsID:...  interface1  usage_page=0001  not a flash target
+  DevSrvsID:...  interface1  usage_page=000c  not a flash target
   DevSrvsID:...  interface2  usage_page=ff00  FLASH TARGET
 ```
 
-- This output has not been verified on hardware (the form of the path and the values on the lines other than `FLASH TARGET` may differ).
+- This is an example on the stock firmware (verified on hardware). With QMK, `product='HHKB Hybrid QMK' bcdDevice=0020` is shown and `usage_page=ff60` on interface1 is the `FLASH TARGET`. The path (`DevSrvsID:...`) changes on every reconnect.
 - If the keyboard is also connected to this computer over Bluetooth, `WARNING: ... is an HHKB entry on bluetooth` is shown. Remove the pairing before flashing.
 
 ## List of states
